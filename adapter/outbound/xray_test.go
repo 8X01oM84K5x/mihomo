@@ -31,6 +31,24 @@ import (
 
 const xrayTestUUID = "9554c7d0-816c-4b26-bb4a-71624da93c92"
 
+func TestXrayBridgeOutbound(t *testing.T) {
+	listener, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer listener.Close()
+	bridge := &socksBridge{listener: listener, user: "alice", pass: "secret"}
+	change := xrayChange{node: &xrayNode{id: "test"}, state: xrayRegistration{bridge: bridge}}
+
+	// Xray 26.12.22 rejects settings.servers, even for a single SOCKS server.
+	settings := change.bridgeOutbound()["settings"].(xrayJSON)
+	if settings["servers"] != nil || settings["address"] != "127.0.0.1" ||
+		settings["port"] != listener.Addr().(*net.TCPAddr).Port ||
+		settings["user"] != bridge.user || settings["pass"] != bridge.pass {
+		t.Fatalf("unexpected SOCKS bridge settings: %v", settings)
+	}
+}
+
 func TestXraySideload(t *testing.T) {
 	executable, err := exec.LookPath("xray")
 	if err != nil {

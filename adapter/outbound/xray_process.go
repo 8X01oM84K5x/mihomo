@@ -599,10 +599,10 @@ func (c *xrayChange) bridgeOutbound() xrayJSON {
 	addr := bridge.listener.Addr().(*net.TCPAddr)
 	return xrayJSON{
 		"tag": "bridge-" + c.node.id, "protocol": "socks", "targetStrategy": "AsIs",
-		"settings": xrayJSON{"servers": []xrayJSON{{
+		"settings": xrayJSON{
 			"address": addr.IP.String(), "port": addr.Port,
-			"users": []xrayJSON{{"user": bridge.user, "pass": bridge.pass}},
-		}}},
+			"user": bridge.user, "pass": bridge.pass,
+		},
 	}
 }
 
